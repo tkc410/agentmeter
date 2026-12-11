@@ -1,0 +1,9 @@
+{
+  "id": "search_loop",
+  "title": "Research agent rephrases the same search",
+  "agent": "search_loop",
+  "budget": "default",
+  "max_iterations": 25,
+  "expect": "trip:loop",
+  "story": "The price isn't published, so every search comes back the same. The agent keeps rephrasing. The meter warns at the 4th similar call; the agent ignores it; the loop detector stops it."
+}

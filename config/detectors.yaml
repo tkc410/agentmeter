@@ -1,0 +1,38 @@
+# Failure-shape detectors. Each is deterministic code with its thresholds here.
+# warn_at: inject a short note to the agent once. trip_at: take `action`.
+# action: warn (note only, keep going) | stop | stop_with_summary (one final "answer with what you have" call).
+loop:
+  enabled: true
+  similarity: 0.9        # token-set (Jaccard) similarity of normalized args
+  window: 8              # last N successful tool calls considered
+  warn_at: 4             # similar calls, including the current one
+  trip_at: 5
+  action: stop
+
+retry_storm:
+  enabled: true
+  window: 10             # last N tool calls considered
+  warn_at: 3             # same tool + same error class, since that tool last succeeded
+  trip_at: 6
+  action: stop_with_summary
+
+no_progress:
+  enabled: true
+  warn_at: 4             # consecutive tool results that repeat an earlier result
+  trip_at: 5
+  action: stop
+
+context_growth:
+  enabled: true
+  window: 3              # consecutive model calls whose context grew by >= min_growth
+  min_growth: 1.5        # per-call context ratio that counts as super-linear
+  horizon_model_calls: 2 # project the cost of this many more calls at the current growth
+  warn_fraction: 0.6     # (spent + projected) / max_usd
+  trip_fraction: 1.0
+  action: stop
+
+ping_pong:
+  enabled: true
+  warn_at: 4             # length of an A,B,A,B... run between two calls with unchanged results
+  trip_at: 6
+  action: stop

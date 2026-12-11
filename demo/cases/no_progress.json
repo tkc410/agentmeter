@@ -1,0 +1,9 @@
+{
+  "id": "no_progress",
+  "title": "Re-reading the same report through different doors",
+  "agent": "no_progress",
+  "budget": "default",
+  "max_iterations": 25,
+  "expect": "trip:no_progress",
+  "story": "The page, the print view and the cache all return the same report. Every call is different; the information is not."
+}

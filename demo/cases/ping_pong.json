@@ -1,0 +1,9 @@
+{
+  "id": "ping_pong",
+  "title": "read_file and write_file, round and round",
+  "agent": "ping_pong",
+  "budget": "default",
+  "max_iterations": 25,
+  "expect": "trip:ping_pong",
+  "story": "The agent reads a file, writes it back unchanged, reads it again. Nothing changes between calls."
+}

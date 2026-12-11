@@ -1,0 +1,7 @@
+# runtime artifacts
+receipts/*.json
+# python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

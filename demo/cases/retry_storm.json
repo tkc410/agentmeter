@@ -1,0 +1,9 @@
+{
+  "id": "retry_storm",
+  "title": "Flaky API returns 503 on every retry",
+  "agent": "retry_storm",
+  "budget": "default",
+  "max_iterations": 25,
+  "expect": "trip:retry_storm",
+  "story": "The warehouse API is down. The agent retries the same call. At the 6th identical error the meter stops it and asks for one final answer with what it has (stop_with_summary)."
+}

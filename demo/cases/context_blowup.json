@@ -1,0 +1,9 @@
+{
+  "id": "context_blowup",
+  "title": "Agent appends every page to its context",
+  "agent": "context_blowup",
+  "budget": "default",
+  "max_iterations": 10,
+  "expect": "trip:context_growth",
+  "story": "Each step carries the whole previous context plus a new page, so step cost doubles. The meter projects the cost of carrying on, sees it busts the budget, and stops."
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentmeter</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#15171c; --muted:#5d6470; --line:#e3e6eb; --soft:#f0f2f5;
+  --accent:#3b5bdb; --ok:#1f8a4c; --ok-bg:#e7f6ed; --warn:#b26a00; --warn-bg:#fff4e0;
+  --halt:#c92a2a; --halt-bg:#fdecec; --proj:#868e96;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f1115; --panel:#171a20; --ink:#e8eaee; --muted:#9aa1ad; --line:#2a2f38; --soft:#1e222a;
+  --accent:#7c94ff; --ok:#4cc38a; --ok-bg:#15291f; --warn:#f0b44c; --warn-bg:#2e2414;
+  --halt:#ff6b6b; --halt-bg:#331a1c; --proj:#6c7480;
+}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:18px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650}
+header .tag{color:var(--muted);font-size:13px}
+header .spacer{flex:1}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{border:0;background:none;color:var(--muted);font:inherit;padding:6px 12px;border-radius:8px;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--soft);color:var(--ink);font-weight:600}
+.model{font:12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 53px)}
+aside{border-right:1px solid var(--line);padding:16px 14px;background:var(--panel)}
+aside h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 8px 8px}
+.list{margin-bottom:20px}
+.item{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}
+.item:hover{background:var(--soft)} .item[aria-current=true]{background:var(--soft);border-color:var(--line)}
+.item:disabled{opacity:.6;cursor:progress}
+.item .t{font-weight:550;display:flex;gap:6px;align-items:center}
+.item .s{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run{font-size:11px;font-weight:700;color:var(--accent);margin-left:auto;white-space:nowrap;flex-shrink:0}
+a{color:var(--accent)}
+main{padding:20px 26px 60px;max-width:1200px;width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.card h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pill{font-size:11px;font-weight:800;letter-spacing:.05em;padding:1px 7px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.halt{background:var(--halt-bg);color:var(--halt)} .pill.run{background:var(--soft);color:var(--accent)}
+.banner{border-radius:12px;padding:14px 18px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
+.banner.ok{background:var(--ok-bg);border-color:var(--ok)} .banner.warn{background:var(--warn-bg);border-color:var(--warn)} .banner.halt{background:var(--halt-bg);border-color:var(--halt)}
+.banner .big{font-size:19px;font-weight:750;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.banner.ok .big{color:var(--ok)} .banner.warn .big{color:var(--warn)} .banner.halt .big{color:var(--halt)}
+.banner .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.story{color:var(--muted);font-size:13px;margin:0 0 12px}
+.gauge{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;padding:5px 0}
+.gauge .n{font:600 12.5px var(--mono)}
+.gauge .v{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.track{position:relative;height:10px;background:var(--soft);border-radius:5px;overflow:visible}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent);transition:width .25s}
+.track .fill.warn{background:var(--warn)} .track .fill.halt{background:var(--halt)}
+.track .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--warn);opacity:.8}
+.track .tick.trip{background:var(--halt);right:0}
+.gauge.off{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+tr.evidence td{background:var(--halt-bg)}
+tr.warned td{background:var(--warn-bg)}
+tr.final td{background:var(--ok-bg)}
+tr.fresh td{animation:flash .6s ease-out}
+@keyframes flash{from{background:color-mix(in srgb,var(--accent) 18%,transparent)}to{background:transparent}}
+.kind{font-size:11px;font-weight:700;color:var(--muted)} .kind.tool{color:var(--accent)}
+.errtxt{color:var(--halt);font-size:12px}
+.trip{border-left:4px solid var(--halt)}
+.trip .r{font:600 15px var(--mono);color:var(--halt);margin:2px 0 8px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:13px}
+.kv .k{color:var(--muted)}
+.note{border-left:3px solid var(--warn);background:var(--warn-bg);padding:8px 12px;border-radius:0 8px 8px 0;margin:6px 0;font-size:13px}
+.answer{border-left:3px solid var(--ok);background:var(--ok-bg);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13.5px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.btn{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;padding:8px 15px;border-radius:8px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:progress}
+.err{background:var(--halt-bg);color:var(--halt);border:1px solid var(--halt);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.hint{color:var(--muted);font-size:12.5px}
+.hero{color:var(--muted);padding:40px 10px;text-align:center}
+.hero h2{color:var(--ink);font-size:20px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .k{font-size:11.5px;color:var(--muted)} .stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat.bad .v{color:var(--halt)} .stat.good .v{color:var(--ok)}
+svg text{fill:var(--muted);font:11px system-ui,sans-serif}
+.hidden{display:none}
+@media (max-width:950px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.grid2,.stats{grid-template-columns:1fr 1fr}.gauge{grid-template-columns:110px 1fr 120px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>agentmeter</h1>
+  <span class="tag">A circuit breaker for AI agents. Every stop has a reason and a receipt.</span>
+  <span class="spacer"></span>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="run">Run</button>
+    <button role="tab" aria-selected="false" data-tab="bench">Bench</button>
+  </nav>
+  <span class="model" title="Scripted, deterministic mock agents; no API key; illustrative mock prices">agents: scripted mock</span>
+</header>
+
+<div class="layout" id="runView">
+  <aside>
+    <h2>Run a case</h2>
+    <div class="list" id="cases"></div>
+    <h2>How to read it</h2>
+    <p class="hint" style="padding:0 8px">Each row is one model call or tool call, reported to the meter as it happens. <b>Gauges</b> fill toward their thresholds: the tick is where the meter warns the agent, the end of the bar is where it trips.</p>
+    <p class="hint" style="padding:0 8px">The <b>chart</b> shows spend so far against the same agent run without a meter (dashed). Prices are illustrative mock prices, not real provider prices.</p>
+  </aside>
+  <main>
+    <div id="runErr" class="err hidden" role="alert"></div>
+    <div class="hero" id="hero">
+      <h2>Pick a case to run</h2>
+      <p><b>search_loop</b>: rephrases the same search · <b>retry_storm</b>: retries a dead API, gets a partial answer ·
+      <b>context_blowup</b>: step cost doubles · <b>healthy</b>: must finish untouched.</p>
+    </div>
+    <div id="run" class="hidden">
+      <div id="banner" class="banner"></div>
+      <div class="grid2">
+        <section class="card"><h3>Detectors <small>· config/detectors.yaml</small></h3><div id="detGauges"></div></section>
+        <section class="card"><h3>Budgets <small>· config/budgets.yaml</small></h3><div id="budGauges"></div></section>
+      </div>
+      <section class="card"><h3>Cumulative cost <small>· metered vs the unmetered projection</small></h3><div id="chart"></div></section>
+      <section class="card trip hidden" id="tripCard"></section>
+      <section class="card hidden" id="warnCard"></section>
+      <section class="card hidden" id="answerCard"></section>
+      <section class="card"><h3>Steps <small id="stepCount"></small></h3>
+        <table><thead><tr><th class="num">#</th><th>kind</th><th>call</th><th class="num">tokens in / out</th><th class="num">cost</th><th class="num">total</th><th>meter</th></tr></thead>
+        <tbody id="steps"></tbody></table>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="layout hidden" id="benchView">
+  <aside>
+    <h2>What the bench does</h2>
+    <p class="hint" style="padding:0 8px">Every case runs twice: once with the meter enforcing, once unmetered (the meter only watches, the agent runs until it answers or hits its <code>max_iterations</code> cap).</p>
+    <p class="hint" style="padding:0 8px">A <b>false trip</b> is any stop or warning on a case that should complete. The healthy cases include traps: a big document, paging through one report, a transient 503 that succeeds on retry, a page re-read once.</p>
+  </aside>
+  <main>
+    <div id="benchErr" class="err hidden" role="alert"></div>
+    <section class="card">
+      <h3>Bench <small>· all cases, with and without the meter</small></h3>
+      <button class="btn" id="runBench" type="button">Run bench</button>
+      <div id="bench" style="margin-top:14px"><p class="hint">Run the bench to see dollars saved and false trips.</p></div>
+    </section>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

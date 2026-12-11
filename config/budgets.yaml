@@ -1,0 +1,18 @@
+# Per-run budgets. A profile inherits everything from `default` and overrides what it lists.
+# When a budget is reached, the meter takes `on_exceed` (warn | stop | stop_with_summary).
+default:
+  max_usd: 1.00
+  max_tokens: 1500000          # input + output, all model calls
+  max_tool_calls: 40
+  per_tool:                    # per-tool call caps
+    search: 15
+    api.get: 20
+    write_file: 10
+  max_wall_seconds: 900
+  max_context_tokens: 200000   # largest single model-call context
+  warn_fraction: 0.8           # warn once when any budget passes this fraction
+  on_exceed: stop_with_summary
+
+tight:
+  max_usd: 0.25
+  max_tool_calls: 10

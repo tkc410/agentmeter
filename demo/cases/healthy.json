@@ -1,0 +1,9 @@
+{
+  "id": "healthy",
+  "title": "A normal 12-step research task",
+  "agent": "healthy",
+  "budget": "default",
+  "max_iterations": 25,
+  "expect": "completed",
+  "story": "Distinct searches, two page reads, a calculation and a write, then an answer. Must complete untouched: the false-positive check."
+}

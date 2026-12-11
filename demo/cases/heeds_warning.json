@@ -1,0 +1,9 @@
+{
+  "id": "heeds_warning",
+  "title": "Same loop, but the agent listens",
+  "agent": "heeds_warning",
+  "budget": "default",
+  "max_iterations": 25,
+  "expect": "warned_then_completed",
+  "story": "The search-loop agent again, scripted to take the meter's warning: it answers with what it has after the 4th similar call."
+}

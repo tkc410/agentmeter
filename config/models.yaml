@@ -1,0 +1,17 @@
+# Optional real-model mode (`make live MODEL=...`). The scripted mock agents never use these.
+providers:
+  anthropic:
+    model_id_env: ANTHROPIC_MODEL
+    model_id: claude-sonnet-5-5
+    key_env: ANTHROPIC_API_KEY
+    url: https://api.anthropic.com/v1/messages
+  openai:
+    model_id_env: OPENAI_MODEL
+    model_id: gpt-4o-mini
+    key_env: OPENAI_API_KEY
+    url: https://api.openai.com/v1/chat/completions
+  ollama:
+    model_id_env: OLLAMA_MODEL
+    model_id: llama3.1
+    url_env: OLLAMA_URL
+    url: http://localhost:11434/api/chat

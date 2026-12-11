@@ -1,0 +1,9 @@
+{
+  "id": "healthy_long",
+  "title": "A longer healthy run with traps for naive detectors",
+  "agent": "healthy_long",
+  "budget": "default",
+  "max_iterations": 25,
+  "expect": "completed",
+  "story": "A big document early, paging through one report, a transient 503 that succeeds on retry, one page re-read. Must complete untouched."
+}

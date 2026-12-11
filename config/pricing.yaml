@@ -1,0 +1,18 @@
+# ILLUSTRATIVE MOCK PRICES. These are NOT real provider prices.
+# They exist so the demo can show dollars. Replace them with your own rates before relying on
+# any number agentmeter prints. Costs are estimates from this table, never invoices.
+label: "illustrative mock prices, not real provider prices"
+currency: USD
+models:                     # USD per million tokens
+  mock-large:
+    input_per_mtok: 3.00
+    output_per_mtok: 15.00
+  mock-small:
+    input_per_mtok: 0.25
+    output_per_mtok: 1.25
+fallback:                   # any model id not listed above (including real models in `make live`)
+  input_per_mtok: 3.00
+  output_per_mtok: 15.00
+tools:                      # USD per call; tools not listed cost nothing
+  search: 0.005
+  api.get: 0.001
